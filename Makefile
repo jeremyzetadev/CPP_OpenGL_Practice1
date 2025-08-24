@@ -1,5 +1,5 @@
-files=main.cpp
-
+HeaderFiles = HeaderFiles/EBO.h HeaderFiles/VAO.h HeaderFiles/VBO.h HeaderFiles/shaderClass.h
+files=src/main.cpp src/EBO.cpp src/VAO.cpp src/VBO.cpp src/shaderClass.cpp ${HeaderFiles}
 glad=glad.c 
 libs=-lm `sdl2-config --cflags --libs` -lSDL2_mixer `pkg-config --libs glfw3` -ldl -lm
 
