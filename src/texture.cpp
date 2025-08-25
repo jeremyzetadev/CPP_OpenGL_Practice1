@@ -1,10 +1,11 @@
 #include "../HeaderFiles/texture.h"
 
-Texture::Texture(const char *image, GLenum texType, GLenum slot, GLenum format, GLenum pixelType){
+Texture::Texture(const char *image, GLenum texType, GLenum slot, GLenum format, GLenum pixelType)
+{
     this->type = texType;
     int widthImg, heightImg, numColCh;                                                                                  
-    stbi_set_flip_vertically_on_load(true); // opengl loads from left-bot while stbi loads from left-top
-    unsigned char *bytes = stbi_load("../ResourceFiles/cat_512.jpg", &widthImg, &heightImg, &numColCh, 0);
+    // stbi_set_flip_vertically_on_load(true); // opengl loads from left-bot while stbi loads from left-top
+    unsigned char *bytes = stbi_load(image, &widthImg, &heightImg, &numColCh, 0);
     glGenTextures(1, &this->ID);
     glActiveTexture(slot);
     glBindTexture(texType, this->ID);
@@ -20,17 +21,19 @@ Texture::Texture(const char *image, GLenum texType, GLenum slot, GLenum format, 
 }
 
 void Texture::TexUnit(Shader &shader, const char *uniform, GLuint unit){
-    GLuint texUni = glGetUniformLocation(shader.ID_ShaderProgram, "tex0");
+    GLuint tex0uni = glGetUniformLocation(shader.ID_ShaderProgram, uniform);
     shader.Activate();
-    glUniform1i(texUni, unit);
+    glUniform1i(tex0uni, unit);
 }
 
 void Texture::Bind(){
-    glBindTexture(type,this->ID);
+    glBindTexture(this->type,this->ID);
 }
+
 void Texture::Unbind(){
-    glBindTexture(type, 0);
+    glBindTexture(this->type, 0);
 }
+
 void Texture::Delete(){
     glDeleteTextures(1, &this->ID);
 }

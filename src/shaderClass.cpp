@@ -66,7 +66,6 @@ void Shader::compileErrors(unsigned int shader, const char *type){
         if(hasCompiled == GL_FALSE){
             glGetProgramInfoLog(shader, 1024, NULL, infoLog);
             std::cout << "SHADER_LINKING_ERROR for:" << type << "\n" << std::endl;
-            exit(1);
         }
     }
 }
