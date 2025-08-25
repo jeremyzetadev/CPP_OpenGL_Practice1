@@ -2,7 +2,6 @@
 
 std::string get_file_contents(const char* filename)
 {
-  std::cout << filename << std::endl;
 	std::ifstream in(filename, std::ios::binary);
 	if (in.is_open())
 	{
@@ -67,6 +66,7 @@ void Shader::compileErrors(unsigned int shader, const char *type){
         if(hasCompiled == GL_FALSE){
             glGetProgramInfoLog(shader, 1024, NULL, infoLog);
             std::cout << "SHADER_LINKING_ERROR for:" << type << "\n" << std::endl;
+            exit(1);
         }
     }
 }
