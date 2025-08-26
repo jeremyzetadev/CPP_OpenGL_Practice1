@@ -4,13 +4,13 @@ Texture::Texture(const char *image, GLenum texType, GLenum slot, GLenum format, 
 {
     this->type = texType;
     int widthImg, heightImg, numColCh;                                                                                  
-    // stbi_set_flip_vertically_on_load(true); // opengl loads from left-bot while stbi loads from left-top
+    stbi_set_flip_vertically_on_load(true); // opengl loads from left-bot while stbi loads from left-top
     unsigned char *bytes = stbi_load(image, &widthImg, &heightImg, &numColCh, 0);
     glGenTextures(1, &this->ID);
     glActiveTexture(slot);
     glBindTexture(texType, this->ID);
-    glTexParameteri(texType, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_LINEAR); 
-    glTexParameteri(texType, GL_TEXTURE_MAG_FILTER, GL_NEAREST); 
+    glTexParameteri(texType, GL_TEXTURE_MIN_FILTER, GL_LINEAR); 
+    glTexParameteri(texType, GL_TEXTURE_MAG_FILTER, GL_LINEAR); 
     glTexParameteri(texType, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(texType, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
@@ -21,9 +21,9 @@ Texture::Texture(const char *image, GLenum texType, GLenum slot, GLenum format, 
 }
 
 void Texture::TexUnit(Shader &shader, const char *uniform, GLuint unit){
-    GLuint tex0uni = glGetUniformLocation(shader.ID_ShaderProgram, uniform);
+    GLuint texuni = glGetUniformLocation(shader.ID_ShaderProgram, uniform);
     shader.Activate();
-    glUniform1i(tex0uni, unit);
+    glUniform1i(texuni, unit);
 }
 
 void Texture::Bind(){

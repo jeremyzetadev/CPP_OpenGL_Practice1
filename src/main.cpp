@@ -19,6 +19,8 @@ namespace fs = std::filesystem;
 #define WINDOW_WIDTH 800
 #define WINDOW_HEIGHT 800
 
+void PRINT_GL_ERROR();
+
 int main(){
     glfwInit();
 
@@ -50,11 +52,11 @@ int main(){
     // ======================SQUARE================================ //
     // Vertices coordinate (3 for coord, 3 for color, 2 for img_origin) square
     GLfloat vertices[]  = {
-         -0.5f,    -0.5f,   0.0f,   1.0f,   0.0f,   0.00f,      0.0f, 0.0f, // Lower left corner
-         -0.5f,     0.5f,   0.0f,   0.0f,   1.0f,   0.00f,      0.0f, 1.0f, // Upper left corner
-         0.5f,      0.5f,   0.0f,   0.0f,   0.0f,   1.00f,      1.0f, 1.0f, // Upper right corner
-         0.5f,     -0.5f,   0.0f,   1.0f,   1.0f,   1.00f,      1.0f, 0.0f  // Lower left corner
-     };
+         -0.5f,    -0.5f,   0.0f,   1.0f,   0.0f,   0.0f,      0.0f, 0.0f, // Lower left corner
+         -0.5f,     0.5f,   0.0f,   0.0f,   1.0f,   0.0f,      0.0f, 1.0f, // Upper left corner
+         0.5f,      0.5f,   0.0f,   0.0f,   0.0f,   1.0f,      1.0f, 1.0f, // Upper right corner
+         0.5f,     -0.5f,   0.0f,   1.0f,   1.0f,   1.0f,      1.0f, 0.0f  // Lower left corner
+    };
 
     // Indices for vertices coords
     GLuint indices[] = {
@@ -96,37 +98,47 @@ int main(){
     std::string parentDir = (fs::current_path().fs::path::parent_path()).string();
 	  std::string texPath = "/ResourceFiles/";
     // Texture texture_memeCat((parentDir + texPath + "cat_512.jpg").c_str(), GL_TEXTURE_2D, GL_TEXTURE0, GL_RGBA, GL_UNSIGNED_BYTE);
-    // Texture texture_memeCat("cat_512.jpg", GL_TEXTURE_2D, GL_TEXTURE0, GL_RGBA, GL_UNSIGNED_BYTE);
-    // texture_memeCat.TexUnit(shaderProgram, "tex0", 0);
+    Texture texture_memeCat("pop_cat.png", GL_TEXTURE_2D, GL_TEXTURE0, GL_RGBA, GL_UNSIGNED_BYTE);
+    texture_memeCat.TexUnit(shaderProgram, "tex0", 0);
     
 
-    int widthImg, heightImg, numColCh;
-    unsigned char *bytes = stbi_load("cat512.png", &widthImg, &heightImg, &numColCh, 0);
-    GLuint texture;
-    glGenTextures(1, &texture);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, widthImg, heightImg, 0, GL_RGBA, GL_UNSIGNED_BYTE, bytes);
-    glGenerateMipmap(GL_TEXTURE_2D);
-
-    stbi_image_free(bytes);
-    glBindTexture(GL_TEXTURE_2D, 0);
-
-    GLuint text0Uni = glGetUniformLocation(shaderProgram.ID_ShaderProgram, "tex0");
-    shaderProgram.Activate();
-    glUniform1i(text0Uni, 0);
+    // int widthImg, heightImg, numColCh;
+    // unsigned char *bytes = stbi_load("pop_cat.png", &widthImg, &heightImg, &numColCh, 0);
+    // if(bytes==NULL){
+    //     printf("Error at loading stbi\n");
+    //     const char* failureReason = stbi_failure_reason();
+    //     std::cout << "Failed to load image: " << failureReason << std::endl;
+    //     exit(1);
+    // }
+    // printf("Success at loading stbi\n");
+    // GLuint texture;
+    // glGenTextures(1, &texture);
+    // glActiveTexture(GL_TEXTURE0);
+    // glBindTexture(GL_TEXTURE_2D, texture);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); 
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); 
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    //
+    // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, widthImg, heightImg, 0, GL_RGBA, GL_UNSIGNED_BYTE, bytes);
+    // glGenerateMipmap(GL_TEXTURE_2D);
+    //
+    // stbi_image_free(bytes);
+    // glBindTexture(GL_TEXTURE_2D, 0);
+    //
+    // GLuint text0Uni = glGetUniformLocation(shaderProgram.ID_ShaderProgram, "tex0");
+    // shaderProgram.Activate();
+    // glUniform1i(text0Uni, 0);
 
     while(!glfwWindowShouldClose(window)){
         glClearColor(0.07f, 0.13f, 0.17f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
         shaderProgram.Activate();
         glUniform1f(uniID_scale, 1.25f); // uniform for shader
-        // texture_memeCat.Bind(); // texture add
-        glBindTexture(GL_TEXTURE_2D, texture);
+                                         
+        // Texture
+        texture_memeCat.Bind(); // texture add
+        // glBindTexture(GL_TEXTURE_2D, texture);
 
         VAO1.Bind();
         // glDrawArrays(GL_TRIANGLES, 0, 3);
@@ -141,11 +153,33 @@ int main(){
     VAO1.Delete();
     VBO1.Delete();
     EBO1.Delete();
-    // texture_memeCat.Delete();
-    glDeleteTextures(1, &texture);
+    texture_memeCat.Delete();
+    // glDeleteTextures(1, &texture);
     shaderProgram.Delete();
 
     glfwDestroyWindow(window);
     glfwTerminate();
     return 0;
+}
+
+void PRINT_GL_ERROR(){
+        GLenum error = glGetError();
+        switch (error) {
+        case GL_INVALID_ENUM:
+            std::cerr << "glTexImage2D Error: GL_INVALID_ENUM - An unacceptable value is specified for an enumerated argument." << std::endl;
+            break;
+        case GL_INVALID_VALUE:
+            std::cerr << "glTexImage2D Error: GL_INVALID_VALUE - A numeric argument is out of range." << std::endl;
+            break;
+        case GL_INVALID_OPERATION:
+            std::cerr << "glTexImage2D Error: GL_INVALID_OPERATION - The specified operation is not allowed in the current state." << std::endl;
+            break;
+        case GL_OUT_OF_MEMORY:
+            std::cerr << "glTexImage2D Error: GL_OUT_OF_MEMORY - There is not enough memory left to execute the command." << std::endl;
+            break;
+        // Add more cases for other possible errors as needed
+        default:
+            std::cerr << "glTexImage2D Error: Unknown OpenGL error code: " << error << std::endl;
+            break;
+    }
 }

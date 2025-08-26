@@ -6,6 +6,7 @@ files=${dep} ${src} ${HeaderFiles}
 glad=glad.c 
 libs=-lm `sdl2-config --cflags --libs` -lSDL2_mixer `pkg-config --libs glfw3` -ldl -lm
 
+# -O0 removed for stbi_load
 build:
 	g++ -g3 -O0 ${glad} $(files) $(libs) -o mainrun
 
